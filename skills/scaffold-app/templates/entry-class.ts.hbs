@@ -1,0 +1,30 @@
+import {
+  IAppAccessors,
+  IConfigurationExtend,
+  ILogger,
+} from '@rocket.chat/apps-engine/definition/accessors';
+import { App } from '@rocket.chat/apps-engine/definition/App';
+import { IAppInfo } from '@rocket.chat/apps-engine/definition/metadata';
+{{#each handlerImports}}
+import { {{this.interface}} } from '{{this.module}}';
+{{/each}}
+
+export class {{pascalCase appName}} extends App {{#if handlerInterfaces}}implements {{join handlerInterfaces ', '}}{{/if}} {
+  constructor(info: IAppInfo, logger: ILogger, accessors: IAppAccessors) {
+    super(info, logger, accessors);
+  }
+
+  public async initialize(
+    configurationExtend: IConfigurationExtend
+  ): Promise<void> {
+    {{#each slashCommands}}
+    await configurationExtend.slashCommands.provideSlashCommand(
+      new {{this}}(this)
+    );
+    {{/each}}
+    {{#each apiEndpoints}}
+    await configurationExtend.api.provideApi(new {{this}}(this));
+    {{/each}}
+    this.getLogger().log('{{appName}} initialized');
+  }
+}
